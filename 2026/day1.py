@@ -37,11 +37,11 @@ counter = defaultdict(int)
 for line in data.splitlines():
     counter[int(line)] += 1
 
-max_heap = list((val, key) for key, val in counter.items())
-heapq.heapify_max(max_heap)
+min_heap = list((val, key) for key, val in counter.items())
+heapq.heapify(min_heap)
 
 for _ in range(3):
-    local_max = heapq.heappop_max(max_heap)[1]
+    local_max = heapq.heappop(min_heap)[1]
     result *= local_max
 
 #################################################################
