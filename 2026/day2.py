@@ -30,7 +30,8 @@ else:
 # No changes before this line
 #################################################################
 
-colors_idx = {v:i for i, v in enumerate(x for x in "roygbv")}
+colors_str = "roygbv"
+colors_idx = {v:i for i, v in enumerate(x for x in colors_str)}
 print(colors_idx)
 
 def get_distance(start: str, end: str):
@@ -46,11 +47,27 @@ print(get_distance("r", "r"), 6)
 print(get_distance("r", "o"), 1)
 print(get_distance("v", "b"), 5)
 
-result = 0
-pos = "r"
+colors_counter = defaultdict(int)
+colors_count = 0
 for char in data.splitlines()[0]:
-    result += get_distance(pos, char)
-    pos = char
+    colors_counter[char] += 1
+    colors_count += 1
+
+pos = "r"
+result = 0
+
+for _ in range(colors_count):
+    pos_idx = colors_idx[pos]
+
+    for i in range(len(colors_idx)):
+        candidate = colors_str[(pos_idx - i + len(colors_idx)) % len(colors_idx)]
+
+        if colors_counter[candidate] > 0:
+            result += get_distance(pos, candidate)
+
+            colors_counter[candidate] -= 1
+            pos = candidate
+            break
 
 #################################################################
 # No changes after this line
