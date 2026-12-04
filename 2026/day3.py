@@ -5,6 +5,7 @@ from collections import defaultdict, deque
 from dataclasses import dataclass, field
 from datetime import timedelta
 from functools import cache
+import math
 from rich import print
 from sys import stderr
 from typing import Optional
@@ -22,6 +23,16 @@ if EXAMPLE_IDX == 0:
 .....
 .....
 #...#"""
+    data = """.#...
+....#
+.....
+#....
+...#."""
+    data = """..#..
+.....
+#...#
+.....
+..#.."""
     pass
 
 print(f"Puzzle #{puzzle.day}", file=stderr)
@@ -37,45 +48,135 @@ else:
 
 TREE = '#'
 
-grid = []
+def get_result(data):
+    grid = []
 
-for line in data.splitlines():
-    grid.append([x for x in line])
+    for line in data.splitlines():
+        grid.append([x for x in line])
 
-R, C = len(grid[0]), len(grid)
+    R, C = len(grid), len(grid[0])
 
-def in_bounds(r: int, c: int):
-    return 0 <= r < R and 0 <= c < C
+    def in_bounds(r: int, c: int):
+        return 0 <= r < R and 0 <= c < C
 
-def is_tree(r: int, c: int):
-    return in_bounds(r, c) and grid[c][r] == TREE
+    def is_tree(r: int, c: int):
+        return in_bounds(r, c) and grid[r][c] == TREE
 
-print(R, C)
-#print(grid)
+    def print_grid(*positions):
+        prev_pos = {}
+        for i, pos in enumerate(positions):
+            print(pos)
+            prev_pos[pos] = grid[pos[0]][pos[1]]
+            grid[pos[0]][pos[1]] = str(i)
+            print("\n".join("".join(line) for line in grid))
+            print()
 
-result = 0
-# For each tree, consider it as the top left part of the square
-# Find the top right tree if it exists and then check the bottom ones
-for r in range(R):
-    for c in range(C):
-        if is_tree(r, c):
-            for c2 in range(c + 1, C):
-                # top right
-                if is_tree(r, c2):
-                    dist = c2 - c
-                    """
-                    print(f"{r=}, {c=}, {dist=}")
+        print(grid)
 
-                    if is_tree(r + dist, c):
-                        print(f"{r+dist=}, {c=} is tree")
-                    
-                    if is_tree(r + dist, c2):
-                        print(f"{r+dist=}, {c2=} is tree")
-                    """
-                    # bottom left, bottom right
-                    if is_tree(r + dist, c) and is_tree(r + dist, c2):
+        for pos, val in prev_pos.items():
+            grid[pos[0]][pos[1]] = val
+        
+
+    print(R, C)
+    #print(grid)
+
+    result = 0
+    # For each tree, consider it as the top left part of the square
+    # Find the top right tree if it exists and then check the bottom ones
+    for topleft_r in range(R):
+        for topleft_c in range(C):
+            if not is_tree(topleft_r, topleft_c):
+                continue
+        
+            for topright_r in range(topleft_r, R):
+                for topright_c in range(topleft_c + 1, C):
+                    if not is_tree(topright_r, topright_c):
+                        continue
+
+                    # topright candidate found
+                    offset_r = topright_r - topleft_r
+                    offset_c = topright_c - topleft_c
+
+                    bottomright_r = topright_r + offset_c
+                    bottomright_c = topright_c - offset_r
+
+                    bottomleft_r = topleft_r + offset_c
+                    bottomleft_c = topleft_c - offset_r
+
+                    #print_grid((topleft_r, topleft_c), (topright_r, topright_c), (bottomright_r, bottomright_c), (bottomleft_r, bottomleft_c))
+                    if is_tree(bottomright_r, bottomright_c) and is_tree(bottomleft_r, bottomleft_c):
                         result += 1
+    return result
 
+def check(data, expected_result):
+    print()
+
+    print(data)
+    res = get_result(data)
+    if res == expected_result:
+        print("OK")
+        print()
+    else:
+        print(f"Expected {expected_result} got {res}")
+        exit(1)
+
+check("""#...#
+.....
+.....
+.....
+#...#""", 1)
+
+check(""".#...
+....#
+.....
+#....
+...#.""", 1)
+
+check("""..#..
+.....
+#...#
+.....
+..#..""", 1)
+
+check("""....#..
+.......
+#......
+.......
+......#
+.......
+..#....""", 1)
+
+check("""#..#..#
+.......
+.......
+#..#..#
+.......
+.......
+#..#..#""", 6)
+
+check("""..#....
+....#..
+.#....#
+...#...
+#....#.
+..#....
+....#..""", 6)
+
+check("""#.###
+.##.#
+##.##
+.#.#.
+.##.#""", 5)
+
+check("""#######
+#######
+#######
+#######
+#######
+#######
+#######""", 196)
+
+result = get_result(data)
 print(result)
 
 #################################################################
