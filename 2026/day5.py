@@ -82,13 +82,15 @@ def visit_all_buttons(screen: int, available_keypresses: int):
 
     for btn_idx in range(len(buttons)):
         new_screen = get_screen_update(screen, btn_idx)
+        if new_screen > 9999:
+            continue
         if available_keypresses == 1:
             resulting_numbers.add(new_screen)
         else:
             visit_all_buttons(new_screen, available_keypresses - 1)
         
 
-visit_all_buttons(0, 3)
+visit_all_buttons(0, 500)
 result = sum(x for x in resulting_numbers)
 
 #################################################################
