@@ -58,22 +58,15 @@ def get_min_instructions_count(line: str):
 
         return True
 
-    def get_min_rec(i: int):
-        if i > len(line):   
-            return 0
-
-        if i > 0 and is_repeated(i):
-            return 0
-
-        return 1 + get_min_rec(i + 1)
-
-    return get_min_rec(0)
+    for i in range(1, len(line)):
+        if is_repeated(i):
+            return i
 
 result = 0
-for line in data.splitlines():
-    min_instructions = get_min_instructions_count(line)
-    print(f"{min_instructions=} for {line}")
-    result += min_instructions
+line = "".join(data.splitlines())
+min_instructions = get_min_instructions_count(line)
+print(f"{min_instructions=} for {line}")
+result += min_instructions
 
 #################################################################
 # No changes after this line
