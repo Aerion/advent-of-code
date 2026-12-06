@@ -5,12 +5,16 @@ from collections import defaultdict, deque
 from dataclasses import dataclass, field
 from datetime import timedelta
 from functools import cache
+from os import getenv
 from rich import print
 from sys import stderr
 from typing import Optional
+import math
 import time
 
-EXAMPLE_IDX = 0
+EXAMPLE_IDX = getenv("EX_IDX", 0)
+if EXAMPLE_IDX in ["prod", "none"]:
+    EXAMPLE_IDX = None # No example
 _start_time = time.time()
 
 data = (puzzle.examples[EXAMPLE_IDX] if EXAMPLE_IDX is not None else puzzle).input_data
