@@ -20,15 +20,16 @@ Forgot to do it for days 1-4.
 
 ## Part 1
 
-- TODO
+- A bit of time to realize how to frame the problem, though nice one
 
 ## Part 2
 
-- TODO
+- Didn't extract methods and it shows, it's a bit dense
+- Same as part1: required a bit of time to realize how to tackle it, but enjoyed it
 
 ## Conclusions
 
-- TODO
+N/A
 
 # Day 7
 
