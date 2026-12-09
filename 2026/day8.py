@@ -9,6 +9,7 @@ from os import getenv
 from rich import print
 from sys import stderr
 from typing import Optional
+from tqdm import tqdm
 import math
 import time
 
@@ -40,22 +41,48 @@ for i, line in enumerate(data.splitlines()):
     if i == 0:
         seed = elt
     elif i == 1:
-        pwd_start = int(elt) - 1
+        pwd_start = int(elt) - 1 + 100000000000000
     else:
         pwd_len = int(elt)
 
-buffer = list(seed)
+max_step = 0
+while max_step * (max_step + 1) / 2 < pwd_start + pwd_len + 1:
+    max_step += 1
+print(f"{max_step=}")
 
-# extend the seed until we can read the pwd (pwd_len + start)
-step = 1
-while len(buffer) < pwd_start + pwd_len:
-    end = step * 2 - 2
-    for i in range(step):
-        buffer.append(buffer[end - i])
+def get_max_from_step(step: int):
+    return len(seed) + (step * (step + 1)) // 2
 
-    step += 1
+def get_step_from_pos(pos: int):
+    def is_before(step: int):
+        return get_max_from_step(step) <= pos
 
-result = "".join(buffer[pwd_start:pwd_start+pwd_len])
+    l = 0
+    r = max_step
+
+    while r - l > 1:
+        mid = l + (r - l) // 2
+        if is_before(mid):
+            l = mid
+        else:
+            r = mid
+
+    return r
+
+def get_letter(pos: int):
+    if pos < 0:
+        raise "Impossible"
+    if pos < len(seed):
+        return seed[pos]
+
+    step = get_step_from_pos(pos)
+    distance_from_end = get_max_from_step(step) - pos - 1
+
+    prev_pos = step - 1 + distance_from_end
+    return get_letter(prev_pos)
+
+
+result = "".join((get_letter(i) for i in range(pwd_start, pwd_start + pwd_len)))
 #################################################################
 # No changes after this line
 #################################################################
