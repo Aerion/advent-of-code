@@ -103,13 +103,33 @@ C = len(grid[0])
 def is_in_grid(r: int, c:int):
     return 0 <= r < R and 0 <= c < C
 
-def get_possible_traces(r: int, c: int):
+def get_possible_traces(grid, r: int, c: int):
     candidates = []
+
+    incoming_edges = []
+    for dir_r, dir_c in DIRECTIONS:
+        inc_r, inc_c = dir_r + r, dir_c + c
+        if not is_in_grid(inc_r, inc_c):
+            continue
+        if grid[inc_r][inc_c] == '#' or grid[inc_r][inc_c] == '.':
+            continue
+        if (-dir_r, -dir_c) in TRACE_REQUIREMENTS[grid[inc_r][inc_c]]:
+            # Incoming edge from that neighbor, must satisfy it
+            incoming_edges.append((dir_r, dir_c))
+
+    if len(incoming_edges) > 2:
+        # Impossible state
+        return []
 
     for trace, requirements in TRACE_REQUIREMENTS.items():
         valid = True
         valid_requirements_count = 0
-        for dir_r, dir_c in requirements:
+
+        if incoming_edges and any((inc_edge not in requirements for inc_edge in incoming_edges)):
+            # Not respecting the incoming edges
+            continue
+        
+        for dir_r, dir_c in requirements:                
             if not is_in_grid(dir_r + r, dir_c + c):
                 valid = False
                 continue
@@ -124,9 +144,6 @@ def get_possible_traces(r: int, c: int):
                 continue
 
             if (-dir_r, -dir_c) not in TRACE_REQUIREMENTS[neighbor]:
-                if (r,c) == (0,1):
-                    print(trace, requirements)
-                    print((-dir_r, -dir_c), neighbor, TRACE_REQUIREMENTS[neighbor])
                 # If it's a trace, we need to have a pipe in the opposite direction (e.g. if we check left, there must be a right one for the neighbor)
                 valid = False
                 continue
@@ -162,7 +179,7 @@ while q:
         # Already computed
         continue
 
-    possible_traces = list(get_possible_traces(r, c))
+    possible_traces = list(get_possible_traces(grid, r, c))
 
     assert len(possible_traces) > 0
 
@@ -179,12 +196,76 @@ while q:
         if is_in_grid(next_r, next_c):
             q.append((next_r, next_c))
 
+unknowns = []
+for r in range(R):
+    for c in range(C):
+        if grid[r][c] == '.':
+            unknowns.append((r, c))
+
+obstacles_count = sum((1 if grid[r][c] == '#' else 0 for r in range(R) for c in range(C)))
+
+def is_single_loop(grid, start_r, start_c):
+    visited = 1
+
+    dir_r, dir_c = TRACE_REQUIREMENTS[grid[start_r][start_c]][0]
+    cur_r, cur_c = start_r + dir_r, start_c + dir_c
+    while (cur_r, cur_c) != (start_r, start_c):
+        if grid[cur_r][cur_c] == '.':
+            # open loop, accept
+            return True
+
+        for new_dir in TRACE_REQUIREMENTS[grid[cur_r][cur_c]]:
+            if new_dir != (-dir_r, -dir_c):
+                # We go forward
+                break
+        dir_r, dir_c = new_dir
+        cur_r, cur_c = cur_r + dir_r, cur_c + dir_c
+        visited += 1
+
+    # Full loop
+    return visited == R * C - obstacles_count
+
+import sys
+sys.setrecursionlimit(5000)
+
+def try_fill(grid, unknown_idx: int):
+    # Try to fill the grid using the list of unknowns and backtrack if it's not working
+    if unknown_idx >= len(unknowns):
+        # We mapped everything
+        return is_single_loop(grid, *unknowns[0])
+
+    r, c = unknowns[unknown_idx]
+    possible_traces = list(get_possible_traces(grid, r, c))
+
+    if not possible_traces:
+        # Impossible override, bad choice
+        return False
+
+    for possible_trace in possible_traces:
+        grid[r][c] = possible_trace
+        if is_single_loop(grid, r, c) and try_fill(grid, unknown_idx + 1):
+            return True
+
+        # Bad choice
+        grid[r][c] = '.'
+    return False
+
+new_grid = []
+for r in range(R):
+    new_grid.append(grid[r][:])
+
+assert try_fill(new_grid, 0)
+grid = new_grid
+
+
 result = 0
 for r in range(R):
     for c in range(C):
+        assert grid[r][c] != '.'
         result += TRACE_PRICE[grid[r][c]] * (1 + r + c * 1000)
 
 pretty_print(grid, True)
+pretty_print(grid, False)
 
 #################################################################
 # No changes after this line
