@@ -49,29 +49,33 @@ N/A
 
 ## Part 1
 
-- TODO
+N/A
 
 ## Part 2
 
-- TODO
+- Got stuck for a long time on "once I have the step from my location, how does it help me", needed to re-read the problem statement
+- Disliked the need to solve n*n+1/2 so did a binary search instead
+- Issues in my binary search
 
 ## Conclusions
 
-- TODO
+N/A
 
 # Day 9
 
 ## Part 1
 
-- TODO
+- "Fun" one, nice to use r/c/R/C/directions array/-dir_r,-dir_c/queue in practice
 
 ## Part 2
 
-- TODO
+- Had the idea but encountered issues
+- Given that we only have 2 directions, "following" the wire is enough rather than a full blown DFS
+- I didn't think about optimizing the backtracking by checking if loop at place time, had to use a hint
 
 ## Conclusions
 
-- TODO
+N/A
 
 # Day 10
 
